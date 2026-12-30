@@ -35,7 +35,8 @@ def prepare_probability_tables(connection):
 
         if not kind or kind[0] != "view":
             raise SystemExit(
-                f"Данные для порядка {order} отсутствуют или имеют неверный формат."
+                f"Данные для порядка {order} отсутствуют или имеют "
+                "неверный формат."
             )
 
         temporary = f"{name}_data"
