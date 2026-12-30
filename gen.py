@@ -34,7 +34,9 @@ def prepare_probability_tables(connection):
             continue
 
         if not kind or kind[0] != "view":
-            raise SystemExit(f"Missing probability data: {name}")
+            raise SystemExit(
+                f"Данные для порядка {order} отсутствуют или имеют неверный формат."
+            )
 
         temporary = f"{name}_data"
 
@@ -110,7 +112,7 @@ def get_next_symbol(connection, context, global_rows):
 
 def main():
     if not DATABASE.is_file():
-        raise SystemExit("File markov.db was not found.")
+        raise SystemExit("Файл markov.db не найден.")
 
     seed = normalize(input("Введите начальный текст: "))
 
@@ -138,7 +140,7 @@ def main():
         ).fetchall()
 
         if not global_rows:
-            raise SystemExit("The database contains no frequency data.")
+            raise SystemExit("В базе данных отсутствуют данные о частотах.")
 
         context = seed[-MAX_ORDER:]
         generated = []
