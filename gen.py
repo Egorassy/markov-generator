@@ -18,6 +18,52 @@ def normalize(text):
     )
 
 
+def prepare_probability_tables(connection):
+    connection.execute("PRAGMA journal_mode = WAL")
+    connection.execute("PRAGMA synchronous = NORMAL")
+
+    for order in range(MAX_ORDER):
+        name = f"probabilities_{order}"
+
+        kind = connection.execute(
+            "SELECT type FROM sqlite_master WHERE name = ?",
+            (name,)
+        ).fetchone()
+
+        if kind and kind[0] == "table":
+            continue
+
+        if not kind or kind[0] != "view":
+            raise SystemExit(f"Missing probability data: {name}")
+
+        temporary = f"{name}_data"
+
+        connection.execute("BEGIN")
+
+        try:
+            connection.execute(f"DROP TABLE IF EXISTS {temporary}")
+            connection.execute(
+                f"CREATE TABLE {temporary} AS SELECT * FROM {name}"
+            )
+
+            if order:
+                connection.execute(
+                    f"CREATE INDEX idx_{name}_prefix "
+                    f"ON {temporary}(prefix)"
+                )
+
+            connection.execute(f"DROP VIEW {name}")
+            connection.execute(
+                f"ALTER TABLE {temporary} RENAME TO {name}"
+            )
+
+            connection.commit()
+
+        except Exception:
+            connection.rollback()
+            raise
+
+
 def get_next_symbol(connection, context, global_rows):
     prefix = context[-MAX_ORDER:]
 
@@ -82,6 +128,8 @@ def main():
     connection = sqlite3.connect(DATABASE)
 
     try:
+        prepare_probability_tables(connection)
+
         global_rows = connection.execute(
             """
             SELECT next_symbol, occurrences
