@@ -1,0 +1,13 @@
+corpus.txt
+markov.db
+*.db-wal
+*.db-shm
+sources/
+processed/
+collect_corpus.py
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.mypy_cache/
+generated.txt
